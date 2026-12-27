@@ -118,9 +118,10 @@ if(av===s.id)a.append(avance(s));
 return a}
 let av=null;
 const SES=['Cifrado americano','Sostenidos','Bemoles','Componer acordes mayores','Componer acordes menores','Práctica','Inversiones','Melodías'];
+const VOZ=['Postura y relajación','Respiración diafragmática','Calentamiento suave','Afinación','Vocalización (A, E, I, O, U)','Resonancia y proyección','Dicción y articulación','Extensión de la voz','Ritmo y fraseo','Interpretación y canto en grupo'];
 function avance(s){const box=el('div');
-for(const i of['Guitarra','Piano']){if(!(s.ins||[]).includes(i))continue;const hechas={...((s.avance||{})[i]||{})};const fs=el('fieldset');fs.append(el('legend',i+': '+Object.keys(hechas).length+' de '+SES.length+' sesiones'));
-SES.forEach((t,n)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!hechas[n];l.append(c,' '+(n+1)+'. '+t+(hechas[n]?' ('+fecha(hechas[n])+')':''));c.onchange=async()=>{c.disabled=true;if(c.checked)hechas[n]=hoy();else delete hechas[n];await save(()=>col.doc(s.id).update({avance:{...(s.avance||{}),[i]:hechas}}));draw()};fs.append(l)});box.append(fs)}
+for(const i of['Guitarra','Piano','Voz']){if(!(s.ins||[]).includes(i))continue;const L=i==='Voz'?VOZ:SES;const hechas={...((s.avance||{})[i]||{})};const fs=el('fieldset');fs.append(el('legend',i+': '+Object.keys(hechas).length+' de '+L.length+' sesiones'));
+L.forEach((t,n)=>{const l=el('label'),c=el('input');c.type='checkbox';c.checked=!!hechas[n];l.append(c,' '+(n+1)+'. '+t+(hechas[n]?' ('+fecha(hechas[n])+')':''));c.onchange=async()=>{c.disabled=true;if(c.checked)hechas[n]=hoy();else delete hechas[n];await save(()=>col.doc(s.id).update({avance:{...(s.avance||{}),[i]:hechas}}));draw()};fs.append(l)});box.append(fs)}
 const inp=document.createElement('input');inp.placeholder='Qué aprendió y tarea';inp.setAttribute('aria-label','Nota de la clase');
 box.append(el('p','Notas de clase'),inp,btn('Guardar nota',async()=>{const t=inp.value.trim();if(t&&await save(()=>col.doc(s.id).update({notas:[...(s.notas||[]),{f:hoy(),t}]})))draw()}));
 for(const x of[...(s.notas||[])].reverse())box.append(el('div',fecha(x.f)+': '+x.t));
